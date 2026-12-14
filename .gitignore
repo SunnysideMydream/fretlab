@@ -1,0 +1,13 @@
+node_modules
+dist
+*.onnx
+*.zip
+*.wav
+*.mp3
+*.flac
+*.m4a
+.env*
+private
+public/pitch
+public/weights
+public/notices.txt

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "demucs": {
+    "name": "HTDemucs 6s",
+    "upstream": "facebookresearch/demucs",
+    "license": "MIT (code and weights)",
+    "runtime": "onnxruntime-web@1.31.1",
+    "input": "mix float32 1x2x343980 44100Hz LR",
+    "output": "stems float32 1x6x2x343980 drums bass other vocals guitar piano",
+    "testedBackends": ["wasm single-thread, Linux Chromium 156"],
+    "preprocessing": "pcm-linear-crossfade25-v1",
+    "assets": [
+      {
+        "url": "https://huggingface.co/StemSplitio/htdemucs-6s-onnx/resolve/49df9b6989cf2150840ea65b0bef77a2e471b678/htdemucs_6s_fp16weights.onnx",
+        "size": 136428532,
+        "hash": "7ce55792e2231c93fbf92de95f5fd5b3a5e6c89f7db690dfd693e8f1dce56869"
+      }
+    ],
+    "converted": {
+      "hash": "aaa358cc5a6f80ce5c5a03039607d61662bf829281e3d392c83d5d7d20730743",
+      "size": 124202246,
+      "url": "weights/6s-v1-",
+      "preparation": "Fold fixed ISTFT window divisor v1"
+    }
+  },
+  "pitch": {
+    "name": "Basic Pitch",
+    "upstream": "spotify/basic-pitch-ts@1.0.1",
+    "license": "Apache-2.0 (npm package incl. model)",
+    "runtime": "tfjs@3.21.0",
+    "input": "mono float32 22050Hz",
+    "output": "frames onsets contours",
+    "testedBackends": ["tfjs cpu, Linux Chromium 156"],
+    "preprocessing": "mono-v1",
+    "assets": [
+      {
+        "url": "pitch/model.json",
+        "size": 174537,
+        "hash": "1ed1aaee3409ec1dc098c8b01f430c0911f6fe9412e7af8086750f9e8f302f68"
+      },
+      {
+        "url": "pitch/group1-shard1of1.bin",
+        "size": 742392,
+        "hash": "b142a95737a52e1e412d5f92e73d8bb80dfe8d04941acc0702f11f4524fb377c"
+      }
+    ]
+  }
+}
