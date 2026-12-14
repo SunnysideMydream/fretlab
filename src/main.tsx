@@ -385,11 +385,12 @@ function App() {
             s.import(e.dataTransfer.files[0]);
         }}
       >
+        {/* iOS Files can grey out MP3s when an audio wildcard is mixed with ZIP extensions.
+            Leave this picker unrestricted and validate bytes locally in Studio.import. */}
         <input
           hidden
           type="file"
           ref={picker}
-          accept="audio/*,.zip,.flac,.m4a,.ogg"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) s.import(f, quick.current);

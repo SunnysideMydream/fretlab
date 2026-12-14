@@ -171,8 +171,8 @@ export function Dialogs({
                     Practice Only · Audio or bundle
                   </button>
                   <small>
-                    Mobile Lite and Full Studio are available under Process
-                    after import.
+                    If a song has a cloud icon, download it in Files first.
+                    After import, choose Process for Mobile Lite or Full Studio.
                   </small>
                 </>
               )}
