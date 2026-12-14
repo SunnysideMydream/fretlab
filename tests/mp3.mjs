@@ -1,3 +1,4 @@
+import { zipSync } from "fflate";
 import { chromium } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
@@ -52,6 +53,44 @@ try {
   );
   await tap("Pause");
   console.log("Unrestricted picker, MP3 import and playback passed", url);
+  await tap("Library");
+  await tap("Import audio");
+  const [zipPicker] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    tap("Import song ZIP"),
+  ]);
+  const zippedSong = execFileSync("ffmpeg", [
+    "-v",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "sine=frequency=220:duration=4",
+    "-f",
+    "mp3",
+    "pipe:1",
+  ]);
+  await zipPicker.setFiles({
+    name: "Zipped track.zip",
+    mimeType: "application/zip",
+    buffer: Buffer.from(
+      zipSync({
+        "Zipped track.mp3": zippedSong,
+        "__MACOSX/._Zipped track.mp3": new Uint8Array(16),
+      }),
+    ),
+  });
+  await page
+    .getByRole("heading", { name: "Zipped track", exact: true })
+    .waitFor();
+  await tap("Play");
+  await page.waitForFunction(
+    () =>
+      document.querySelector("footer input[aria-label=Seek]").valueAsNumber >
+      0.2,
+  );
+  await tap("Pause");
+  console.log("ZIP import and playback passed", url);
 } finally {
   await browser.close();
 }

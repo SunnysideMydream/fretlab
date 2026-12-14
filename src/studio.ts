@@ -243,7 +243,15 @@ export class Studio {
   };
   import = (file: File, quick = true) =>
     this.job("Reading local file", async () => {
-      if (file.name.toLowerCase().endsWith(".zip")) {
+      const audioLimit = (mobile() ? 25 : 50) * 1024 ** 2;
+      const zip = /\.zip$/i.test(file.name);
+      // v1 writes manifest.json last, immediately before the 22-byte ZIP footer.
+      // Detect renamed bundles without mistaking an ordinary "1.wav" for a stem.
+      const isProject =
+        zip &&
+        (/\.fretlab\.zip$/i.test(file.name) ||
+          (await file.slice(-35, -22).text()) === "manifest.json");
+      if (isProject) {
         this.relink = undefined;
         const bundle = await unpack(file);
         if (!bundle.blobs[6]) {
@@ -254,7 +262,11 @@ export class Studio {
         await this.receive(bundle);
         return;
       }
-      if (file.size > (mobile() ? 25 : 50) * 1024 ** 2 && !this.relink)
+      if (zip) {
+        this.status("Extracting song on this device");
+        file = await this.work("songZip", [], { file, limit: audioLimit });
+      }
+      if (file.size > audioLimit && !this.relink)
         throw Error("Try a smaller audio file.");
       if (this.relink) {
         if (file.size > 55e6) throw Error("Source exceeds size limit.");

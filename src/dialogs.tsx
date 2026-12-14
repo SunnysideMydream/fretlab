@@ -17,6 +17,7 @@ export function Dialogs({
   t: number;
 }) {
   const p = s.p,
+    songZip = useRef<HTMLInputElement>(null),
     m = s.modal,
     c = p.chords[index],
     n = p.notes[index],
@@ -170,9 +171,25 @@ export function Dialogs({
                   <button onClick={() => pick(false)}>
                     Practice Only · Audio or bundle
                   </button>
+                  <button onClick={() => songZip.current?.click()}>
+                    Import song ZIP
+                  </button>
+                  <input
+                    type="file"
+                    hidden
+                    ref={songZip}
+                    accept=".zip,application/zip"
+                    aria-label="Choose song ZIP"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) s.import(file, true);
+                      event.target.value = "";
+                    }}
+                  />
                   <small>
-                    If a song has a cloud icon, download it in Files first.
-                    After import, choose Process for Mobile Lite or Full Studio.
+                    Song greyed out? In Files, press and hold the song and
+                    choose Compress. Use Import song ZIP to open the new .zip
+                    file with Quick Chords. The audio stays on this device.
                   </small>
                 </>
               )}

@@ -83,3 +83,37 @@ test("portable project roundtrip and malicious inputs", async () => {
     );
   }
 });
+
+import { songFromZip } from "../src/songZip.ts";
+test("single-song ZIP handles metadata and rejects corrupt, unsafe or oversized archives", async () => {
+  const data = Uint8Array.from({ length: 60000 }, (_, i) => i % 91);
+  const archive = (files: Record<string, Uint8Array>, level: 0 | 6 = 6) =>
+    new File(
+      [zipSync(files, { level }) as Uint8Array<ArrayBuffer>],
+      "archive.zip",
+    );
+  for (const level of [0, 6] as const) {
+    const file = archive(
+      { "__MACOSX/._demo.mp3": new Uint8Array(20), "demo.mp3": data },
+      level,
+    );
+    const song = await songFromZip(file, 65000);
+    assert.equal(song.name, "demo.mp3");
+    assert.deepEqual(new Uint8Array(await song.arrayBuffer()), data);
+    await assert.rejects(songFromZip(file, 50000));
+  }
+  const invalid = await archive({ "track.mp3": data }, 0).arrayBuffer();
+  new Uint8Array(invalid)[50] ^= 1;
+  await assert.rejects(songFromZip(new File([invalid], "bad.zip"), 65000));
+  for (const name of [
+    "../bad.mp3",
+    "folder/nested.mp3",
+    "other.zip",
+    "script.js",
+  ]) {
+    await assert.rejects(songFromZip(archive({ [name]: data }), 65000));
+  }
+  await assert.rejects(
+    songFromZip(archive({ "A.mp3": data, "B.mp3": data }), 65000),
+  );
+});

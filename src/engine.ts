@@ -12,6 +12,11 @@ onmessage = async ({
     let result: any,
       transfer: ArrayBuffer[] = [];
     switch (task) {
+      case "songZip": {
+        const { songFromZip } = await import("./songZip");
+        result = await songFromZip(option.file, option.limit);
+        break;
+      }
       case "sample":
         result = compose(option);
         break;
